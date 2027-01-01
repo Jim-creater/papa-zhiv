@@ -5,6 +5,7 @@ import { setLayers, setTapListener, show } from './stage.js';
 import { save, state } from './store.js';
 
 const byId = (id) => document.getElementById(id);
+const PARALLEL_DOWNLOADS = 4;
 const MUSIC_TAB = { id: 'music', title: 'Музыка' };
 const lastItemOf = new Map(GALLERIES.map((gallery) => [gallery.id, gallery.items[0]]));
 const tabButtons = new Map();
@@ -161,7 +162,10 @@ async function cacheForOffline() {
     await navigator.serviceWorker.register('sw.js');
     await navigator.serviceWorker.ready;
     const images = GALLERIES.flatMap(({ items }) => items.flatMap(({ image, thumb }) => [`img/${image}.webp`, thumb]));
-    for (const url of images) await fetch(url);
+    const downloadNext = async () => {
+      while (images.length > 0) await fetch(images.shift());
+    };
+    await Promise.all(Array.from({ length: PARALLEL_DOWNLOADS }, downloadNext));
   } catch (error) {
     console.warn('Не удалось сохранить картинки для работы без интернета', error);
   }
