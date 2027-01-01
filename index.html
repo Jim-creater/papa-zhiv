@@ -38,12 +38,15 @@
     </div>
     <button class="fit" id="fit" type="button" hidden>Вся карта</button>
   </section>
+
+  <section class="catalog" id="catalog" aria-label="Все картинки раздела" hidden></section>
 </main>
 
 <footer class="panel" id="panel">
   <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
   <div class="strip" id="strip"></div>
   <div class="tools">
+    <button class="tool" id="all" type="button" aria-expanded="false" aria-controls="catalog">Все</button>
     <button class="tool tool-enemies" id="enemies" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 20L20 4"/></svg>
       Враги

@@ -1,4 +1,5 @@
 import { GALLERIES } from './data.js';
+import { closeCatalog, isCatalogOpen, openCatalog } from './catalog.js';
 import { initMusic } from './music.js';
 import { addEnemy, areEnemiesHidden, hasTokens, resetTokens, toggleEnemies } from './map-overlay.js';
 import { setLayers, setTapListener, show } from './stage.js';
@@ -6,6 +7,7 @@ import { save, state } from './store.js';
 
 const byId = (id) => document.getElementById(id);
 const PARALLEL_DOWNLOADS = 4;
+const FITS_IN_STRIP = 6;
 const MUSIC_TAB = { id: 'music', title: 'Музыка' };
 const lastItemOf = new Map(GALLERIES.map((gallery) => [gallery.id, gallery.items[0]]));
 const tabButtons = new Map();
@@ -29,7 +31,7 @@ function showItem(gallery, item) {
   lastItemOf.set(gallery.id, item);
   state.itemId = item.id;
   save();
-  for (const thumb of byId('strip').children) {
+  for (const thumb of byId('strip').querySelectorAll('.thumb')) {
     const isCurrent = thumb.dataset.id === item.id;
     thumb.setAttribute('aria-pressed', String(isCurrent));
     if (isCurrent) thumb.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -38,17 +40,37 @@ function showItem(gallery, item) {
   show(item);
 }
 
-function buildStrip(gallery) {
-  const thumbs = gallery.items.map((item) => {
-    const thumb = Object.assign(document.createElement('button'), {
-      type: 'button', className: `thumb thumb-${gallery.id}`, title: item.title ?? item.name,
-    });
-    thumb.dataset.id = item.id;
-    thumb.append(Object.assign(new Image(), { src: item.thumb, alt: item.title ?? item.name, draggable: false }));
-    thumb.addEventListener('click', () => showItem(gallery, item));
-    return thumb;
+function makeThumb(gallery, item) {
+  const thumb = Object.assign(document.createElement('button'), {
+    type: 'button', className: `thumb thumb-${gallery.id}`, title: item.title ?? item.name,
   });
-  byId('strip').replaceChildren(...thumbs);
+  thumb.dataset.id = item.id;
+  thumb.append(Object.assign(new Image(), { src: item.thumb, alt: item.title ?? item.name, draggable: false }));
+  thumb.addEventListener('click', () => {
+    setCatalogOpen(false);
+    showItem(gallery, item);
+  });
+  return thumb;
+}
+
+function buildStrip(gallery) {
+  const hasGroups = gallery.groups.length > 1;
+  byId('strip').replaceChildren(...gallery.groups.flatMap(({ title, items }) => [
+    ...(hasGroups ? [Object.assign(document.createElement('span'), { className: 'strip-group', textContent: title })] : []),
+    ...items.map((item) => makeThumb(gallery, item)),
+  ]));
+}
+
+function setCatalogOpen(isOpen) {
+  if (isOpen) {
+    const gallery = GALLERIES.find(({ id }) => id === activeTab);
+    openCatalog(gallery, state.itemId, (item) => {
+      setCatalogOpen(false);
+      showItem(gallery, item);
+    });
+  } else closeCatalog();
+  byId('stage').inert = isOpen;
+  byId('all').setAttribute('aria-expanded', String(isOpen));
 }
 
 function openTab(tabId) {
@@ -64,13 +86,16 @@ function openTab(tabId) {
   byId('music').inert = !isMusic;
   byId('hide').hidden = isMusic;
   closeLayers();
+  setCatalogOpen(false);
   if (isMusic) {
+    byId('all').hidden = true;
     byId('strip').replaceChildren();
     byId('layers-button').hidden = true;
     byId('enemies').hidden = true;
     return;
   }
   const gallery = GALLERIES.find(({ id }) => id === tabId);
+  byId('all').hidden = gallery.items.length <= FITS_IN_STRIP;
   buildStrip(gallery);
   showItem(gallery, lastItemOf.get(tabId));
 }
@@ -134,13 +159,14 @@ function initKeyboard() {
       return;
     }
     if (event.key === 'Escape') {
-      if (byId('layers').hidden) setPanelHidden(false);
+      if (isCatalogOpen()) setCatalogOpen(false);
+      else if (byId('layers').hidden) setPanelHidden(false);
       else closeLayers();
       return;
     }
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     const gallery = GALLERIES.find(({ id }) => id === activeTab);
-    if (!step || !gallery) return;
+    if (!step || !gallery || isCatalogOpen()) return;
     const next = gallery.items[gallery.items.indexOf(lastItemOf.get(gallery.id)) + step];
     if (next) showItem(gallery, next);
   });
@@ -161,7 +187,7 @@ async function cacheForOffline() {
   try {
     await navigator.serviceWorker.register('sw.js');
     await navigator.serviceWorker.ready;
-    const images = GALLERIES.flatMap(({ items }) => items.flatMap(({ image, thumb }) => [`img/${image}.webp`, thumb]));
+    const images = [...new Set(GALLERIES.flatMap(({ items }) => items.flatMap(({ image, thumb }) => [`img/${image}.webp`, `img/thumb/${image}.webp`, thumb])))];
     const downloadNext = async () => {
       while (images.length > 0) await fetch(images.shift());
     };
@@ -185,7 +211,11 @@ byId('enemies').addEventListener('click', () => {
   toggleEnemies(state.itemId);
   updateMapTools(lastItemOf.get(activeTab));
 });
-byId('hide').addEventListener('click', () => setPanelHidden(true));
+byId('all').addEventListener('click', () => setCatalogOpen(!isCatalogOpen()));
+byId('hide').addEventListener('click', () => {
+  setCatalogOpen(false);
+  setPanelHidden(true);
+});
 document.addEventListener('pointerdown', keepScreenOn, { once: true });
 document.addEventListener('visibilitychange', keepScreenOn);
 

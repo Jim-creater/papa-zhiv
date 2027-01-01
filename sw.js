@@ -1,12 +1,12 @@
 // Поменяли картинку под тем же именем: увеличьте номер, иначе iPad покажет старую.
-const CACHE = 'papa-zhiv-3';
+const CACHE = 'papa-zhiv-4';
 
 const FONTS = ['SofiaSans', 'SofiaSansExtraCondensed'].flatMap((family) => [
   `fonts/${family}-cyrillic.woff2`, `fonts/${family}-latin.woff2`,
 ]);
 const SHELL = [
   './', 'style.css', 'fonts/fonts.css', ...FONTS, 'manifest.webmanifest', 'icon-180.png',
-  'app.js', 'data.js', 'map-layers.js', 'map-overlay.js', 'music.js', 'stage.js', 'store.js',
+  'app.js', 'catalog.js', 'data.js', 'map-layers.js', 'map-overlay.js', 'music.js', 'stage.js', 'store.js',
 ];
 
 self.addEventListener('install', (event) => {
