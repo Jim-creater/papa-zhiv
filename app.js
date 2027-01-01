@@ -1,6 +1,6 @@
 import { GALLERIES } from './data.js';
 import { initMusic } from './music.js';
-import { hasTokens } from './map-overlay.js';
+import { addEnemy, areEnemiesHidden, hasTokens, resetTokens, toggleEnemies } from './map-overlay.js';
 import { setLayers, setTapListener, show } from './stage.js';
 import { save, state } from './store.js';
 
@@ -12,6 +12,18 @@ let activeTab = null;
 
 const galleryOf = (itemId) => GALLERIES.find(({ items }) => items.some(({ id }) => id === itemId)) ?? GALLERIES[1];
 
+function updateMapTools(item) {
+  const isBattleMap = Boolean(item.isMap) && hasTokens(item.id);
+  const isHidden = isBattleMap && areEnemiesHidden(item.id);
+  const button = byId('enemies');
+  button.hidden = !isBattleMap || !state.layers.tokens;
+  button.classList.toggle('is-off', isHidden);
+  button.setAttribute('aria-label', isHidden ? 'Показать врагов' : 'Спрятать врагов');
+  byId('layers-button').hidden = !item.isMap;
+  byId('add-enemy').disabled = !isBattleMap || isHidden;
+  byId('reset-tokens').disabled = !isBattleMap;
+}
+
 function showItem(gallery, item) {
   lastItemOf.set(gallery.id, item);
   state.itemId = item.id;
@@ -21,8 +33,7 @@ function showItem(gallery, item) {
     thumb.setAttribute('aria-pressed', String(isCurrent));
     if (isCurrent) thumb.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  byId('layers-button').hidden = !item.isMap;
-  byId('reset-tokens').disabled = !item.isMap || !hasTokens(item.id);
+  updateMapTools(item);
   show(item);
 }
 
@@ -55,11 +66,20 @@ function openTab(tabId) {
   if (isMusic) {
     byId('strip').replaceChildren();
     byId('layers-button').hidden = true;
+    byId('enemies').hidden = true;
     return;
   }
   const gallery = GALLERIES.find(({ id }) => id === tabId);
   buildStrip(gallery);
   showItem(gallery, lastItemOf.get(tabId));
+}
+
+function openItem(itemId) {
+  const gallery = galleryOf(itemId);
+  const item = gallery.items.find(({ id }) => id === itemId) ?? gallery.items[0];
+  lastItemOf.set(gallery.id, item);
+  if (activeTab === gallery.id) showItem(gallery, item);
+  else openTab(gallery.id);
 }
 
 function buildTabs() {
@@ -88,6 +108,7 @@ function initLayers() {
       state.layers[checkbox.dataset.layer] = checkbox.checked;
       setLayers(state.layers);
       save();
+      updateMapTools(lastItemOf.get(activeTab));
     });
   }
   setLayers(state.layers);
@@ -96,15 +117,21 @@ function initLayers() {
     byId('layers').hidden = !isOpening;
     byId('layers-button').setAttribute('aria-expanded', String(isOpening));
   });
-  byId('reset-tokens').addEventListener('click', () => {
-    delete state.tokens[state.itemId];
-    const gallery = galleryOf(state.itemId);
-    showItem(gallery, lastItemOf.get(gallery.id));
-  });
+  for (const [buttonId, changeTokens] of [['add-enemy', addEnemy], ['reset-tokens', resetTokens]]) {
+    byId(buttonId).addEventListener('click', () => {
+      changeTokens(state.itemId);
+      openItem(state.itemId);
+    });
+  }
 }
 
 function initKeyboard() {
   document.addEventListener('keydown', (event) => {
+    const place = event.target.closest?.('.place');
+    if (place && (event.key === 'Enter' || event.key === ' ')) {
+      openItem(place.dataset.target);
+      return;
+    }
     if (event.key === 'Escape') {
       if (byId('layers').hidden) setPanelHidden(false);
       else closeLayers();
@@ -144,15 +171,19 @@ buildTabs();
 initLayers();
 initKeyboard();
 initMusic();
-setTapListener(() => {
-  if (byId('layers').hidden) setPanelHidden(!byId('panel').hidden);
-  else closeLayers();
+setTapListener((tapped) => {
+  const place = tapped?.closest('.place');
+  if (!byId('layers').hidden) closeLayers();
+  else if (place) openItem(place.dataset.target);
+  else setPanelHidden(!byId('panel').hidden);
+});
+byId('enemies').addEventListener('click', () => {
+  toggleEnemies(state.itemId);
+  updateMapTools(lastItemOf.get(activeTab));
 });
 byId('hide').addEventListener('click', () => setPanelHidden(true));
 document.addEventListener('pointerdown', keepScreenOn, { once: true });
 document.addEventListener('visibilitychange', keepScreenOn);
 
-const startGallery = galleryOf(state.itemId);
-lastItemOf.set(startGallery.id, startGallery.items.find(({ id }) => id === state.itemId) ?? startGallery.items[0]);
-openTab(startGallery.id);
+openItem(state.itemId);
 cacheForOffline();

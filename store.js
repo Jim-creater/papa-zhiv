@@ -1,8 +1,10 @@
 const KEY = 'papa-zhiv';
 const DEFAULTS = {
   itemId: 'cover',
-  layers: { tokens: false, labels: true, grid: true },
+  layers: { tokens: true, labels: true, grid: true },
   tokens: {},
+  extraEnemies: {},
+  hiddenEnemies: {},
 };
 
 function load() {

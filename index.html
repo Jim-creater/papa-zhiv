@@ -44,11 +44,16 @@
   <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
   <div class="strip" id="strip"></div>
   <div class="tools">
+    <button class="tool tool-enemies" id="enemies" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 20L20 4"/></svg>
+      Враги
+    </button>
     <button class="tool" id="layers-button" type="button" aria-expanded="false" aria-controls="layers">Слои</button>
     <div class="layers" id="layers" hidden>
       <label><input type="checkbox" data-layer="tokens"> Фишки</label>
       <label><input type="checkbox" data-layer="labels"> Подписи</label>
       <label><input type="checkbox" data-layer="grid"> Сетка</label>
+      <button id="add-enemy" type="button">Добавить врага</button>
       <button id="reset-tokens" type="button">Фишки на старт</button>
       <p>Двойное касание фишки: выбыл</p>
     </div>

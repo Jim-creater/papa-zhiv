@@ -5,10 +5,18 @@ const map = (image, title, gridColor) => ({ ...scene(image, title), isMap: true,
 const DARK_GRID = 'rgb(11 26 42 / .3)';
 const LIGHT_GRID = 'rgb(255 255 255 / .24)';
 
+// Координаты подписей на карте города, в единицах карты 1100 × 700.
+const CITY_PLACES = [
+  { target: 'map_1_pereulok', title: 'Стылый переулок', x: 326, y: 210, width: 188, height: 112 },
+  { target: 'loc_plakun', title: 'Мастерская «Плакун»', x: 523, y: 80, width: 234, height: 112 },
+  { target: 'map_2_led', title: 'Большой канал', x: 518, y: 440, width: 244, height: 60 },
+  { target: 'loc_opera', title: 'Старая Опера', x: 846, y: 510, width: 168, height: 112 },
+];
+
 export const GALLERIES = [
   {
     id: 'maps', title: 'Карты', items: [
-      map('map_0_gorod', 'Косая Гавань', null),
+      { ...map('map_0_gorod', 'Косая Гавань', null), places: CITY_PLACES },
       map('map_1_pereulok', 'Стылый переулок', DARK_GRID),
       map('map_2_led', 'Большой канал', DARK_GRID),
       map('map_3_kulisy', 'За кулисами', LIGHT_GRID),

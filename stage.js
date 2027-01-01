@@ -100,7 +100,7 @@ function endPointer(event) {
     && event.timeStamp - tap.at < TAP_MS
     && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_DISTANCE_PX;
   tap = null;
-  if (isTap) onTap();
+  if (isTap) onTap(document.elementFromPoint(event.clientX, event.clientY));
 }
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(type, endPointer);
 stage.addEventListener('wheel', (event) => {
@@ -146,5 +146,7 @@ export async function show(item) {
   Object.assign(view, { scale: 1, x: 0, y: 0 });
   layout();
   const isMotionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (isMotionOk) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  if (!isMotionOk) return;
+  // Сам экран остаётся непрозрачным: под ним лежит вкладка с музыкой.
+  for (const layer of [sheet, plate]) layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
 }

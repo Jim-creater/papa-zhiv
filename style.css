@@ -59,6 +59,8 @@ main { position: relative; flex: 1; min-height: 0; }
 .layer-labels { pointer-events: none; }
 .layer-labels text[font-family="Segoe UI"] { font-family: var(--font-text); }
 .no-grid .layer-grid, .no-labels .layer-labels, .no-tokens .layer-tokens { display: none; }
+.place { fill: transparent; pointer-events: all; cursor: pointer; }
+.no-enemies .is-enemy { opacity: 0; visibility: hidden; }
 .token { cursor: grab; }
 .token text { fill: #fff; font: 600 18px var(--font-text); }
 .token-ring { fill: none; stroke-width: 4; paint-order: stroke; filter: drop-shadow(0 0 1px #fff); }
@@ -101,6 +103,10 @@ main { position: relative; flex: 1; min-height: 0; }
 .thumb[aria-pressed="true"] { opacity: 1; outline: 2px solid var(--accent); outline-offset: 1px; }
 .tools { position: relative; display: flex; flex: none; align-items: center; gap: var(--sp-2); }
 .tool { min-height: 44px; padding-inline: var(--sp-3); border-radius: var(--radius); font-weight: 500; }
+.tool-enemies { display: flex; align-items: center; gap: var(--sp-2); }
+.tool-enemies svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.tool-enemies:not(.is-off) .eye-slash { display: none; }
+.tool-enemies.is-off { color: var(--accent); }
 .tool[aria-expanded="true"] { background: var(--surface-pressed); }
 .now { display: flex; align-items: center; gap: var(--sp-2); max-width: 190px; min-height: 44px; padding-inline: var(--sp-3); border: 1px solid var(--hairline); border-radius: var(--radius); }
 .now span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -115,8 +121,8 @@ main { position: relative; flex: 1; min-height: 0; }
 }
 .layers label { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; font-weight: 500; }
 .layers input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
-.layers button { width: 100%; min-height: 44px; margin-block: var(--sp-2) var(--sp-3); border: 1px solid var(--control-line); border-radius: var(--radius); font-weight: 500; }
-.layers p { font-size: 14px; color: var(--ink-muted); }
+.layers button { width: 100%; min-height: 44px; margin-top: var(--sp-2); border: 1px solid var(--control-line); border-radius: var(--radius); font-weight: 500; }
+.layers p { margin-top: var(--sp-3); font-size: 14px; color: var(--ink-muted); }
 
 /* Музыка */
 .music {
@@ -176,4 +182,8 @@ main { position: relative; flex: 1; min-height: 0; }
   .tool { padding-inline: var(--sp-2); }
   .now { max-width: 44px; padding-inline: var(--sp-3); }
   .now span { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-enemy { transition: opacity 250ms ease-out, visibility 250ms; }
 }

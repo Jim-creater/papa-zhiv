@@ -1,5 +1,5 @@
 // Поменяли картинку под тем же именем: увеличьте номер, иначе iPad покажет старую.
-const CACHE = 'papa-zhiv-2';
+const CACHE = 'papa-zhiv-3';
 
 const FONTS = ['SofiaSans', 'SofiaSansExtraCondensed'].flatMap((family) => [
   `fonts/${family}-cyrillic.woff2`, `fonts/${family}-latin.woff2`,

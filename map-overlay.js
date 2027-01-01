@@ -8,6 +8,8 @@ const CELL = 50;
 const TOKEN_RADIUS = 22;
 const DOUBLE_TAP_MS = 350;
 const DRAG_THRESHOLD_PX = 6;
+const ENEMY_COLOR = '#8a2b22';
+const MAX_EXTRA_ENEMIES = 8;
 
 function svg(tag, attributes = {}, children = []) {
   const node = document.createElementNS(SVG, tag);
@@ -43,7 +45,7 @@ function makeToken(token) {
   }
   parts.push(svg('circle', { r: TOKEN_RADIUS, class: 'token-ring', stroke: token.color }));
   parts.push(svg('path', { d: 'M-14 -14L14 14M14 -14L-14 14', class: 'token-cross' }));
-  return svg('g', { class: 'token' }, parts);
+  return svg('g', { class: token.color === ENEMY_COLOR ? 'token is-enemy' : 'token' }, parts);
 }
 
 function enableDragging(node, token, mapId, root) {
@@ -99,11 +101,42 @@ function enableDragging(node, token, mapId, root) {
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) node.addEventListener(type, release);
 }
 
+function extraEnemies(mapId) {
+  return Array.from({ length: state.extraEnemies[mapId] ?? 0 }, (_, index) => (
+    { id: `+${index + 1}`, x: 7 + index, y: 8, color: ENEMY_COLOR }
+  ));
+}
+
+function makePlace({ target, title, ...box }) {
+  return svg('rect', { ...box, rx: 7, class: 'place', role: 'button', tabindex: 0, 'aria-label': title, 'data-target': target });
+}
+
 export function hasTokens(mapId) {
   return MAP_LAYERS[mapId].tokens.length > 0;
 }
 
-export function createOverlay({ id, gridColor }) {
+export function addEnemy(mapId) {
+  state.extraEnemies[mapId] = Math.min(MAX_EXTRA_ENEMIES, (state.extraEnemies[mapId] ?? 0) + 1);
+  save();
+}
+
+export function areEnemiesHidden(mapId) {
+  return Boolean(state.hiddenEnemies[mapId]);
+}
+
+export function toggleEnemies(mapId) {
+  state.hiddenEnemies[mapId] = !areEnemiesHidden(mapId);
+  document.querySelector('.overlay')?.classList.toggle('no-enemies', areEnemiesHidden(mapId));
+  save();
+}
+
+export function resetTokens(mapId) {
+  delete state.tokens[mapId];
+  delete state.extraEnemies[mapId];
+  save();
+}
+
+export function createOverlay({ id, gridColor, places = [] }) {
   const { labels, tokens } = MAP_LAYERS[id];
   const root = svg('svg', { viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`, class: 'overlay' });
   root.append(svg('defs', {}, [
@@ -113,13 +146,15 @@ export function createOverlay({ id, gridColor }) {
 
   const labelLayer = svg('g', { class: 'layer-labels' });
   labelLayer.innerHTML = labels;
+  labelLayer.append(...places.map(makePlace));
   const tokenLayer = svg('g', { class: 'layer-tokens' });
-  for (const token of tokens) {
+  for (const token of [...tokens, ...extraEnemies(id)]) {
     const node = makeToken(token);
     placeToken(node, state.tokens[id]?.[token.id] ?? token);
     enableDragging(node, token, id, root);
     tokenLayer.append(node);
   }
   root.append(labelLayer, tokenLayer);
+  root.classList.toggle('no-enemies', areEnemiesHidden(id));
   return root;
 }
