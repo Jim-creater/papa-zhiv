@@ -1,7 +1,18 @@
 // Поменяли картинку под тем же именем: увеличьте номер, иначе iPad покажет старую.
-const CACHE = 'papa-zhiv-1';
+const CACHE = 'papa-zhiv-2';
 
-self.addEventListener('install', () => self.skipWaiting());
+const FONTS = ['SofiaSans', 'SofiaSansExtraCondensed'].flatMap((family) => [
+  `fonts/${family}-cyrillic.woff2`, `fonts/${family}-latin.woff2`,
+]);
+const SHELL = [
+  './', 'style.css', 'fonts/fonts.css', ...FONTS, 'manifest.webmanifest', 'icon-180.png',
+  'app.js', 'data.js', 'map-layers.js', 'map-overlay.js', 'music.js', 'stage.js', 'store.js',
+];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+});
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
