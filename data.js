@@ -50,6 +50,7 @@ export const GALLERIES = [
       'Акт 3',
       scene('loc_opera', 'Старая Опера'),
       scene('loc_poklon', 'Папа приехал'),
+      scene('loc_sud', 'Суд Папы'),
       scene('loc_tanec', 'Танец'),
       scene('loc_kulisy', 'За кулисами'),
       scene('loc_tost', 'Тост'),
@@ -89,6 +90,7 @@ export const GALLERIES = [
       face('npc_kormilica', 'Кормилица', 'нищие'),
       face('npc_nevod', 'Невод', 'лодочники'),
       face('npc_efim', 'Ефим', 'привратник Оперы'),
+      face('npc_savva', 'Савва', 'уличный скрипач'),
     ),
     group(
       'Город',
